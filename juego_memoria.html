@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juego de Memoria: Recuerda y Asocia</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #e8f5e9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    h1 {
+      color: #2e7d32;
+    }
+    #tablero {
+      display: grid;
+      grid-template-columns: repeat(4, 100px);
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .carta {
+      width: 100px;
+      height: 100px;
+      background-color: #a5d6a7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+    .carta.volteada {
+      background-color: #ffffff;
+      cursor: default;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧠 Recuerda y Asocia</h1>
+  <p><strong>Objetivo:</strong> Encuentra las parejas relacionadas para ejercitar tu memoria visual.</p>
+  <div id="tablero"></div>
+
+  <script>
+    const emojis = ["🐶","🦴","☕","🍪","☂️","🌧️","🐠","🌊"];
+    let cartas = [...emojis, ...emojis].sort(() => 0.5 - Math.random());
+    let seleccionadas = [];
+    let bloqueadas = [];
+
+    const tablero = document.getElementById("tablero");
+
+    cartas.forEach((emoji, index) => {
+      const carta = document.createElement("div");
+      carta.classList.add("carta");
+      carta.dataset.valor = emoji;
+      carta.addEventListener("click", () => voltearCarta(carta));
+      tablero.appendChild(carta);
+    });
+
+    function voltearCarta(carta) {
+      if (bloqueadas.includes(carta) || carta.classList.contains("volteada") || seleccionadas.length === 2) return;
+      carta.textContent = carta.dataset.valor;
+      carta.classList.add("volteada");
+      seleccionadas.push(carta);
+
+      if (seleccionadas.length === 2) {
+        if (seleccionadas[0].dataset.valor === seleccionadas[1].dataset.valor) {
+          bloqueadas.push(...seleccionadas);
+          seleccionadas = [];
+          if (bloqueadas.length === cartas.length) {
+            setTimeout(() => alert("🎉 ¡Muy bien! Has completado el juego 🧠"), 300);
+          }
+        } else {
+          setTimeout(() => {
+            seleccionadas.forEach(c => {
+              c.textContent = "";
+              c.classList.remove("volteada");
+            });
+            seleccionadas = [];
+          }, 800);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
